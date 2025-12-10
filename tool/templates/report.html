@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Weekly Report</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="container">
+    <!-- Navigation -->
+    <nav>
+      <a href="/">🏠 Today</a> | 
+      <a href="/report">📊 Weekly Report</a>
+    </nav>
+
+    <h1>Weekly Report</h1>
+
+    <!-- Overall Weekly Progress -->
+    <h3>Overall Weekly Progress</h3>
+    <div class="progress">
+      <div class="progress-bar" style="width: {{ weekly_percent }}%">
+        {{ weekly_percent }}%
+      </div>
+    </div>
+
+    <!-- Table -->
+    <table border="1" cellpadding="5" style="width:100%; margin-top:20px;">
+      <tr>
+        <th>Date</th>
+        <th>Completed</th>
+        <th>Total Tasks</th>
+        <th>Progress</th>
+      </tr>
+      {% for day in report %}
+      <tr>
+        <td>{{ day.date }}</td>
+        <td>{{ day.completed }}</td>
+        <td>{{ day.total }}</td>
+        <td style="width:200px;">
+          <div class="progress">
+            <div class="progress-bar" style="width: {{ (day.completed / day.total * 100)|round(0) if day.total > 0 else 0 }}%;">
+              {{ (day.completed / day.total * 100)|round(0) if day.total > 0 else 0 }}%
+            </div>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <!-- Chart -->
+    <h2 style="margin-top:20px;">Weekly Completion Chart</h2>
+    <canvas id="weeklyChart"></canvas>
+  </div>
+
+  <script>
+    const ctx = document.getElementById('weeklyChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'pie',
+      data: {
+        labels: ['Completed', 'Not Completed'],
+        datasets: [{
+          data: [{{ weekly_completed }}, {{ weekly_not_completed }}],
+          backgroundColor: ['#28a745', '#dc3545']
+        }]
+      },
+      options: {
+        plugins: {
+          legend: { position: 'bottom' }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

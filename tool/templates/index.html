@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Daily Tasks</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Navigation -->
+    <nav>
+      <a href="/">🏠 Today</a> | 
+      <a href="/report">📊 Weekly Report</a>
+    </nav>
+
+    <h1>Tasks for {{ date }}</h1>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash-message">
+          {% for message in messages %}
+            <p>{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Add Task Form -->
+    <form action="/add" method="POST" class="task-form">
+      <input type="text" name="task" placeholder="New task..." required>
+      <button type="submit">Add Task</button>
+    </form>
+
+    <!-- Task List -->
+    <ul>
+      {% for task, done in tasks.items() %}
+      <li class="{{ 'completed' if done else '' }}">
+        <a href="{{ url_for('toggle_task', task_name=task) }}">
+          {% if done %}
+            ✅ {{ task }}
+          {% else %}
+            ⬜ {{ task }}
+          {% endif %}
+        </a>
+        <a href="{{ url_for('delete_task', task_name=task) }}" 
+           class="delete-btn" 
+           onclick="return confirm('Are you sure you want to delete this task?');">
+           🗑️
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+
+    <!-- Stats -->
+    <p><b>Completed:</b> {{ completed }} / {{ total }}</p>
+    <p><b>Not Completed:</b> {{ not_completed }}</p>
+
+    <!-- Progress Bar -->
+    <div class="progress">
+      <div class="progress-bar" style="width: {{ (completed / total * 100)|round(0) if total > 0 else 0 }}%;">
+        {{ (completed / total * 100)|round(0) if total > 0 else 0 }}%
+      </div>
+    </div>
+  </div>
+
+  <!-- JS to auto-hide flash -->
+  <script>
+    setTimeout(() => {
+      const flash = document.querySelector('.flash-message');
+      if (flash) {
+        flash.style.transition = "opacity 1s ease, max-height 1s ease, margin 1s ease";
+        flash.style.opacity = "0";
+        flash.style.maxHeight = "0";
+        flash.style.margin = "0";
+        setTimeout(() => flash.remove(), 1000); // remove after animation
+      }
+    }, 4000);
+  </script>
+</body>
+</html>
